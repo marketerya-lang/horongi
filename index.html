@@ -1639,7 +1639,7 @@ async function kakaoLogout(){if(!sb)return;await sb.auth.signOut().catch(()=>{})
 /* 로그인 화면·저장 창의 카카오 영역을 상태에 맞게 다시 그려요 */
 function kakaoBox(){if(!sb)return '';
   return isKakao()?`<div class="kkbox on"><p>🟡 <b>${esc(kakaoName())}</b> 님 카카오로 로그인됨 · 어느 기기에서나 이어 하기</p><div class="kkprof" id="kkprof"></div><button class="linkb" type="button" data-kk="out">로그아웃</button></div>`
-   :`<div class="kkbox"><button class="kkbtn" type="button" data-kk="in"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.8 4 3 7.2 3 11c0 2.5 1.6 4.6 4 5.8l-.9 3.4 3.9-2.6c.6.1 1.3.2 2 .2 5.2 0 9-3.2 9-7.1S17.2 4 12 4z" fill="#191919"/></svg>카카오로 시작하기</button><p class="sub kksub">부모님 카카오로 로그인하면 휴대폰·태블릿 어디서나 이어서 할 수 있어요. (선택)</p></div>`}
+   :`<div class="kkbox"><button class="kkbtn" type="button" data-kk="in"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.8 4 3 7.2 3 11c0 2.5 1.6 4.6 4 5.8l-.9 3.4 3.9-2.6c.6.1 1.3.2 2 .2 5.2 0 9-3.2 9-7.1S17.2 4 12 4z" fill="#191919"/></svg>카카오로 시작하기</button><p class="sub kksub">부모님 카카오로 로그인하면 휴대폰·태블릿 어디서나 이어서 할 수 있어요. (선택) <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">개인정보 처리방침</a></p></div>`}
 function kakaoUI(){document.querySelectorAll('[data-kkslot]').forEach(el=>{el.innerHTML=kakaoBox();kakaoBindIn(el)})}
 async function kakaoBindIn(el){el.querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>b.dataset.kk==='in'?kakaoLogin():kakaoLogout());
   const pf=el.querySelector('#kkprof');if(!pf||!isKakao())return;
