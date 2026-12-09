@@ -287,7 +287,7 @@ h1{font:400 clamp(24px,4vw,34px)/1.05 Jua,sans-serif;margin:0;color:var(--gold);
 body.pre #front{display:grid;justify-items:center;min-height:calc(100vh - 40px);align-content:center;padding:8px 0}
 body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .fr{width:100%;border-radius:24px;overflow:hidden;background:var(--panel);box-shadow:0 18px 40px #0008,0 0 0 4px #2f3266}
-.fr-login{max-width:560px}.fr-sel{max-width:760px;padding:16px clamp(12px,3vw,24px) 20px;display:grid;gap:10px}
+.fr-login{max-width:560px}.kkslot{width:100%;display:grid;justify-items:center;margin-top:8px}.kkbox{display:grid;gap:4px;justify-items:center;width:100%}.kkbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:320px;min-height:50px;border:0;border-radius:12px;background:#FEE500;color:#191919;font:600 17px system-ui,sans-serif;cursor:pointer}.kkbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}.kksub{font-size:13px;text-align:center}.kkbox.on{background:#ffffff14;border-radius:12px;padding:10px}.kkbox.on p{margin:0;text-align:center}.kkprof{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.kkprof p{width:100%}.kkkid{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--gold,#ffd166);background:transparent;color:inherit;font:400 17px Jua,sans-serif;cursor:pointer}.kkkid small{opacity:.7;font-size:12px}.fr-sel{max-width:760px;padding:16px clamp(12px,3vw,24px) 20px;display:grid;gap:10px}
 .fr-art{position:relative;aspect-ratio:16/9;background-size:cover;background-position:center}
 .fr-shade{position:absolute;inset:0;background:linear-gradient(transparent 45%,#1d1f4acc)}
 .fr-title{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font:400 clamp(30px,6vw,44px)/1.05 Jua,sans-serif;color:#ffd166;text-shadow:0 3px 0 #5a3a10,0 0 18px #000a}
@@ -811,6 +811,7 @@ body.full .wrap{padding-top:calc(8px + env(safe-area-inset-top))}
 .hist ol{margin:4px 0 6px;padding-left:22px;line-height:1.6}.hist li span{opacity:.7;margin-right:6px;font-size:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 </head>
 <body>
 <div class="wrap">
@@ -861,6 +862,16 @@ body.full .wrap{padding-top:calc(8px + env(safe-area-inset-top))}
 {
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* 예전 주소(claude.ai)에서 넘어온 기록 받기: #imp-<gzip+base64url>[~원래 해시] */
+(async()=>{const m=/^#imp-([A-Za-z0-9_-]+)(?:~(.*))?$/.exec(location.hash);if(!m)return;
+  const rest=m[2]?'#'+m[2]:'';history.replaceState(null,'',location.pathname+rest);
+  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),z=Uint8Array.from(b,c=>c.charCodeAt(0));
+    const txt=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),o=JSON.parse(txt);
+    const tOf=v=>{try{return JSON.parse(v).t||0}catch(e){return 0}};let n=0;
+    for(const k in o){if(typeof o[k]!=='string'||k.startsWith('sb-'))continue;const cur=localStorage.getItem(k);
+      if(cur===null||((k==='save'||k.startsWith('save:'))&&tOf(o[k])>tOf(cur))){localStorage.setItem(k,o[k]);n++}}
+    if(n){sessionStorage.setItem('impd','1');location.reload()}}catch(e){}})();
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- 셀 수 있는 물건 ---------- */
@@ -1071,7 +1082,8 @@ function loginStep(){
     <p>주인공 이름 (아이디)</p><input id="nm" maxlength="8" autocomplete="off" placeholder="이름을 써 주세요" value="${esc(store.get('name',''))}">
     <p class="pinl">비밀 숫자 4자리 <small>(선택 · 다른 기기에서도 똑같이 쓰기)</small></p><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="예: 1234">
     <button class="linkb" type="button" id="pinforgot">비밀 숫자를 잊었어요</button>
-    <button class="next" type="submit">들어가기 →</button></form></div>`;
+    <button class="next" type="submit">들어가기 →</button><div class="kkslot" data-kkslot></div></form></div>`;
+  kakaoUI();
   $('pinforgot').addEventListener('click',()=>pinReset(($('nm').value||'').trim()));
   $('sf').addEventListener('submit',async e=>{e.preventDefault();if($('sf').dataset.busy)return;$('sf').dataset.busy=1;name=$('nm').value.trim()||'친구';store.set('name',name);tone([523,659,784]);
     const b=$('sf').querySelector('button[type=submit]');b.textContent='호롱이 불러오는 중...';
@@ -1258,7 +1270,7 @@ function runFinish(){
   const all=rkAll();all.push(r);
   /* 단계·모드마다 상위 20개만 보관 */
   const keep=[];[1,2,3,4,5,6].forEach(lv=>[0,1,2].forEach(m=>keep.push(...all.filter(x=>x.lv===lv&&x.m===m).sort((p,q)=>q.sc-p.sc||p.avg-q.avg).slice(0,20))));
-  store.set('rank',JSON.stringify(keep));run=null;
+  store.set('rank',JSON.stringify(keep));run=null;sbScore(r);
   const b=rkBoard(r.lv,r.m),pos=b.findIndex(x=>x.id===r.id)+1,mine=b.filter(x=>x.n===r.n),best=mine[0]&&mine[0].id===r.id&&mine.length>1;
   return {r,pos,tot:b.length,best};
 }
@@ -1315,10 +1327,11 @@ function rkOpen(lv,m,hl,sc,msg){rkStop();
   const best=rkBoard(lv,m)[0];
   $('rkc').innerHTML=`<button class="drwx" id="rkx" aria-label="닫기">✕</button><h2>🏆 랭킹</h2>
    ${msg?`<p class="rkmsg">${esc(msg)}</p>`:''}
-   <div class="rktabs rksc" role="tablist" aria-label="범위"><button class="${sc==='home'?'on':''}" data-rs="home" role="tab" aria-selected="${sc==='home'}">🏠 우리 집</button><button class="${sc==='fr'?'on':''}" data-rs="fr" role="tab" aria-selected="${sc==='fr'}">👫 친구들</button></div>
+   <div class="rktabs rksc" role="tablist" aria-label="범위"><button class="${sc==='home'?'on':''}" data-rs="home" role="tab" aria-selected="${sc==='home'}">🏠 우리 집</button><button class="${sc==='fr'?'on':''}" data-rs="fr" role="tab" aria-selected="${sc==='fr'}">👫 친구들</button>${sb?`<button class="${sc==='nat'?'on':''}" data-rs="nat" role="tab" aria-selected="${sc==='nat'}">🌏 전국</button>`:''}</div>
    <div class="rktabs" role="tablist" aria-label="단계">${[1,2,3,4,5,6].map(l=>`<button class="${l===lv?'on':''}" data-rl="${l}" role="tab" aria-selected="${l===lv}">${LVN[l].split(' · ')[0]}<small>${LVN[l].split(' · ')[1]||''}</small></button>`).join('')}</div>
    <div class="rktabs rkm" role="tablist" aria-label="모드">${MODES.map((x,i)=>`<button class="${i===m?'on':''}" data-rm="${i}" role="tab" aria-selected="${i===m}">${x.ic} ${x.n}</button>`).join('')}</div>
-   ${rkTable(lv,m,hl,sc)}
+   ${sc==='nat'?'<div id="rknat"><p class="sub">전국 랭킹을 불러오는 중…</p></div>':rkTable(lv,m,hl,sc)}
+   ${sc==='nat'?`<p class="sub rkme">전국 랭킹에는 이름 대신 자동 별명 <b>${esc(nickOf(myPid()))}</b> 으로 올라가요. 사람마다 최고 기록 1개씩 보여요.</p>`:''}
    ${sc==='fr'?(best?`<p class="sub rkme">내 별명 <b>${esc(nickOf(myPid()))}</b> · 이 단계 우리 집 최고 ${best.sc.toLocaleString()}점을 친구에게 보내요</p>${rkSendBtn('rksend')}`:'<p class="sub rkme">이 단계·모드로 여행을 마치면 친구에게 기록을 보낼 수 있어요.</p>'):''}
    <p class="rkhow">점수: 한 번에 맞히면 <b>100점</b> + 빠르기 보너스 <b>최대 50점</b> · 다시 골라 맞히면 40점 + 보너스 절반 · 시간 초과 0점<br>빠르기 보너스는 ${MODES.map((x,i)=>`${x.n} ${RKLIM[i]}초`).join(' · ')} 기준으로, 빨리 풀수록 커요. 점수가 같으면 평균 속도가 빠른 쪽이 위예요.</p>`;
   $('rkx').onclick=()=>{$('rk').hidden=true};
@@ -1326,6 +1339,9 @@ function rkOpen(lv,m,hl,sc,msg){rkStop();
   $('rkc').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{tone([660],.05);rkOpen(lv,+b.dataset.rm,hl,sc)});
   $('rkc').querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{tone([660],.05);rkOpen(lv,m,hl,b.dataset.rs)});
   if(best)kakaoBind($('rksend'),rkLink(best),rkSendText(best),$('rksendo'));
+  if(sc==='nat')natBoard(lv,m).then(b=>{const el=$('rknat');if(!el)return;
+    el.innerHTML=b.length?`<table class="rkt"><thead><tr><th>순위</th><th>별명</th><th>점수</th><th>평균 속도</th><th>한 번에</th><th>날짜</th></tr></thead><tbody>${b.map((x,i)=>rkRow({...x,id:x.me?'nat-me':x.id},i,'nat-me')).join('')}</tbody></table>`
+     :'<p class="sub">아직 전국 기록이 없어요. 이 단계·모드로 여행을 끝까지 마치면 1등으로 올라가요!</p>'}).catch(()=>{const el=$('rknat');if(el)el.innerHTML='<p class="sub">전국 랭킹을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'});
 }
 /* 여행 끝: 방금 한 난이도·모드의 랭킹만 팝업으로 보여 주고 3초 안에 저절로 닫혀요 */
 let rkTm=null;
@@ -1603,9 +1619,54 @@ lockLv();
 const LVPTS={1:1,2:2,3:2,4:3,5:3,6:4};
 let jFirst=0;
 function save(){S.t=Date.now();store.set('save',JSON.stringify(S));lockLv();attDot();if(acct)store.set('save:'+acct.key,JSON.stringify(S));cloudLater()}
+/* ---------- 내 사이트 저장소(Supabase) · 카카오 로그인 · 전국 랭킹 ---------- */
+/* claude.ai 밖(marketerya-lang.github.io/horongi)에서만 써요. 공개 키라 브라우저에 있어도 되고, 표 접근은 RLS 규칙으로 막혀 있어요. */
+const SB_URL='https://zytqrlbuhxnjdduqpstr.supabase.co',SB_KEY='sb_publishable_v6avAoBKikssb96gv_LN2g_vcvvlqst';
+const sb=(!window.claude&&window.supabase&&supabase.createClient)?(()=>{try{return supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}})}catch(e){return null}})():null;
+let sbUser=null;
+const sbReady=sb?sb.auth.getSession().then(r=>{sbUser=r.data&&r.data.session?r.data.session.user:null;
+  if(/[?&](code|error)=/.test(location.search)){const err=new URLSearchParams(location.search).get('error_description');history.replaceState(null,'',location.pathname+(store.get('kkret','')||''));store.set('kkret','');
+    setTimeout(()=>toast(err?'카카오 로그인이 취소됐어요.':isKakao()?`카카오로 로그인했어요! 이제 어느 기기에서나 이어서 할 수 있어요.`:'카카오 로그인을 다시 해 주세요.'),600)}
+  return sbUser}).catch(()=>null):Promise.resolve(null);
+if(sb)sb.auth.onAuthStateChange((ev,ss)=>{sbUser=ss?ss.user:null;setTimeout(kakaoUI,0)});
+const isKakao=()=>!!(sbUser&&!sbUser.is_anonymous);
+async function sbAnon(){await sbReady;if(sbUser)return sbUser;try{const r=await sb.auth.signInAnonymously();sbUser=r.data&&r.data.user||null}catch(e){}return sbUser}
+function kakaoName(){const m=(sbUser&&sbUser.user_metadata)||{};return m.nickname||m.name||m.full_name||m.preferred_username||'카카오 계정'}
+async function kakaoLogin(){if(!sb)return;try{save()}catch(e){}store.set('kkret',location.hash||'');
+  const r=await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname}}).catch(e=>({error:e}));
+  if(r&&r.error)toast('카카오 로그인을 시작하지 못했어요. 잠시 뒤 다시 해 주세요.')}
+async function kakaoLogout(){if(!sb)return;await sb.auth.signOut().catch(()=>{});sbUser=null;toast('카카오에서 로그아웃했어요. 이 기기에는 그대로 저장돼 있어요.');kakaoUI()}
+/* 로그인 화면·저장 창의 카카오 영역을 상태에 맞게 다시 그려요 */
+function kakaoBox(){if(!sb)return '';
+  return isKakao()?`<div class="kkbox on"><p>🟡 <b>${esc(kakaoName())}</b> 님 카카오로 로그인됨 · 어느 기기에서나 이어 하기</p><div class="kkprof" id="kkprof"></div><button class="linkb" type="button" data-kk="out">로그아웃</button></div>`
+   :`<div class="kkbox"><button class="kkbtn" type="button" data-kk="in"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.8 4 3 7.2 3 11c0 2.5 1.6 4.6 4 5.8l-.9 3.4 3.9-2.6c.6.1 1.3.2 2 .2 5.2 0 9-3.2 9-7.1S17.2 4 12 4z" fill="#191919"/></svg>카카오로 시작하기</button><p class="sub kksub">부모님 카카오로 로그인하면 휴대폰·태블릿 어디서나 이어서 할 수 있어요. (선택)</p></div>`}
+function kakaoUI(){document.querySelectorAll('[data-kkslot]').forEach(el=>{el.innerHTML=kakaoBox();kakaoBindIn(el)})}
+async function kakaoBindIn(el){el.querySelectorAll('[data-kk]').forEach(b=>b.onclick=()=>b.dataset.kk==='in'?kakaoLogin():kakaoLogout());
+  const pf=el.querySelector('#kkprof');if(!pf||!isKakao())return;
+  const ps=await sbProfiles().catch(()=>[]);if(!ps.length){pf.innerHTML='<p class="sub">아직 저장된 아이가 없어요. 이름을 쓰고 들어가면 카카오에 저장돼요.</p>';return}
+  pf.innerHTML=`<p class="sub">카카오에 저장된 아이 — 눌러서 바로 이어 하기</p>${ps.map(p=>`<button type="button" class="kkkid" data-kkey="${esc(p.key)}">${esc(p.nm||'친구')} <small>${p.t?new Date(p.t).toLocaleDateString('ko-KR'):''}</small></button>`).join('')}`;
+  pf.querySelectorAll('[data-kkey]').forEach(b=>b.onclick=async()=>{const p=ps.find(x=>x.key===b.dataset.kkey);if(!p)return;
+    name=p.nm||'친구';store.set('name',name);try{await loginKey(p.key,name)}catch(e){}toast(`${name}의 호롱이를 불러왔어요! (${heroAt(grow()).kind} · 성장 ${grow()}점)`);
+    logged=true;if(document.body.classList.contains('pre'))selectStep()})}
+async function sbRow(){const r=await sb.from('saves').select('data').eq('user_id',sbUser.id).maybeSingle();if(r.error)throw r.error;return (r.data&&r.data.data)||{}}
+async function sbProfiles(){if(!isKakao())return [];const d=await sbRow(),p=d.p||{};return Object.keys(p).map(k=>({key:k,nm:p[k].nm,t:p[k].t})).sort((a,b)=>(b.t||0)-(a.t||0))}
+/* 예전 claude.ai 저장(db.doc) 모양을 흉내 내서, 아래 저장 코드를 그대로 써요 */
+const sbDb=sb&&{doc(path){const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return{
+  async get(){if(col!=='saves'||!isKakao())return null;const d=await sbRow(),p=d.p&&d.p[id];return p?{data:()=>p}:null},
+  async set(o){
+    if(col==='saves'){if(!isKakao())throw new Error('카카오 로그인 필요');const d=await sbRow();d.p=d.p||{};d.p[id]={...o,nm:(acct&&acct.nm)||name||''};
+      const r=await sb.from('saves').upsert({user_id:sbUser.id,data:d,updated_at:new Date().toISOString()});if(r.error)throw r.error;return}
+    if(col==='feedback'){await sbAnon();for(const it of (o.items||[]).slice(-20)){const r=await sb.from('feedback').insert({body:String(typeof it==='string'?it:JSON.stringify(it)).slice(0,2000),meta:{t:Date.now(),name:(acct&&acct.nm)||''}});if(r.error)throw r.error}return}
+    /* stats 등 나머지는 아직 저장하지 않아요 */
+  }}}};
+/* 전국 랭킹: 기록은 자동 별명으로만 올라가요(아이 이름 X) */
+async function sbScore(r){if(!sb||!r)return;try{const u=await sbAnon();if(!u)return;
+  await sb.from('scores').insert({nick:nickOf(myPid()).slice(0,12),lv:r.lv,mode:r.m,score:Math.min(r.sc,50000),avg:Math.min(r.avg,99),f:r.f,q:r.q})}catch(e){}}
+async function natBoard(lv,m){const r=await sb.rpc('top_scores',{p_lv:lv,p_mode:m,p_n:30});if(r.error)throw r.error;
+  return (r.data||[]).map(x=>({id:'nat-'+x.user_id,me:sbUser&&x.user_id===sbUser.id,n:x.nick,sc:x.score,avg:+(+x.avg).toFixed(1),f:x.f??'-',q:x.q??'-',d:String(x.created_at||'').slice(0,10)}))}
 /* ---------- 이름(아이디) 로그인 · 클라우드 저장 ---------- */
 let acct=store.get('acct','')?{key:store.get('acct',''),nm:store.get('name','')}:null,dbp=null,cloudT=0;
-try{dbp=window.claude&&claude.use?Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),10000))]).catch(()=>null):Promise.resolve(null)}catch(e){dbp=Promise.resolve(null)}
+try{dbp=sbDb?sbReady.then(()=>sbDb):window.claude&&claude.use?Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),10000))]).catch(()=>null):Promise.resolve(null)}catch(e){dbp=Promise.resolve(null)}
 async function keyOf(nm,pin){const t=new TextEncoder().encode('moonlit|'+nm.trim().toLowerCase()+'|'+(pin||''));
   try{const h=await crypto.subtle.digest('SHA-256',t);return [...new Uint8Array(h)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')}
   catch(e){let x=0;for(const b of t)x=(x*31+b)>>>0;return 'k'+x.toString(16)}}
@@ -1614,8 +1675,8 @@ async function cloudGet(key){const db=await dbp;if(!db)return null;const snap=aw
 async function cloudPut(){const db=await dbp;if(!db||!acct)return false;await withTO(db.doc('saves/'+acct.key).set({s:JSON.stringify(S),t:Date.now(),v:2}),8000);return true}
 function cloudLater(){if(!acct)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{cloudPut().then(ok=>setSaveDot(ok?'ok':'local')).catch(()=>setSaveDot('local'))},2500)}
 function setSaveDot(st){const b=$('savebtn');if(b){b.dataset.st=st;b.title=st==='ok'?'저장됨 (모든 기기)':st==='local'?'이 기기에만 저장됨':'저장'}}
-async function login(nm,pin){
-  const key=await keyOf(nm,pin);let src='new',cloud=null;
+async function login(nm,pin){return loginKey(await keyOf(nm,pin),nm)}
+async function loginKey(key,nm){let src='new',cloud=null;
   try{cloud=await cloudGet(key)}catch(e){}
   const local=(()=>{try{return JSON.parse(store.get('save:'+key,''))}catch(e){return null}})();
   let pick=null;
@@ -1626,13 +1687,14 @@ async function login(nm,pin){
   cloudPut().then(ok=>setSaveDot(ok?'ok':'local')).catch(()=>setSaveDot('local'));
   return src;
 }
+setTimeout(()=>{try{if(sessionStorage.getItem('impd')){sessionStorage.removeItem('impd');toast('예전 주소의 호롱이 기록을 가져왔어요! 🎉')}}catch(e){}},1200);
 function toast(m){document.querySelectorAll('.fstip.toast').forEach(x=>x.remove());const t=document.createElement('p');t.className='fstip toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),4500)}
 function openSave(){
   const h=heroAt(grow());
   $('svc').innerHTML=`<h2>호롱이 저장하기</h2>
    <p class="sub">${acct?`아이디 <b>${esc(acct.nm)}</b> 로 로그인 중`:'처음 화면에서 이름(아이디)을 쓰고 시작하면 로그인돼요.'}</p>
    <p class="sub">지금: ${esc(h.kind)} · 성장 ${grow()}점 · 스티커 ${S.stk}장 · 악당 ${S.wins}번 물리침</p>
-   <button class="next" id="svnow">지금 저장하기</button><p class="msg" id="svmsg" aria-live="polite"></p>
+   <div class="kkslot" data-kkslot></div><button class="next" id="svnow">지금 저장하기</button><p class="msg" id="svmsg" aria-live="polite"></p>
    <details class="svx"><summary>로그인이 안 될 때: 저장 코드</summary>
     <p class="sub">코드를 복사해 두었다가 다른 기기에서 붙여 넣으면 똑같이 이어서 할 수 있어요.</p>
     <textarea id="svcode" rows="3" readonly>${btoa(unescape(encodeURIComponent(JSON.stringify(S))))}</textarea>
@@ -1640,10 +1702,10 @@ function openSave(){
     <textarea id="svin" rows="2" placeholder="다른 기기의 저장 코드를 여기에 붙여 넣기"></textarea>
     <button class="ghost" id="svload">코드로 불러오기</button></details>
    <button class="ghost" id="svclose">닫기</button>`;
-  $('sv').hidden=false;
+  $('sv').hidden=false;kakaoUI();
   $('svnow').addEventListener('click',async()=>{save();clearTimeout(cloudT);$('svmsg').textContent='저장 중...';
     let ok=false;try{ok=await cloudPut()}catch(e){}
-    setSaveDot(ok?'ok':'local');$('svmsg').textContent=ok?'저장 완료! 다른 기기에서도 같은 이름(아이디)으로 시작하면 이어서 할 수 있어요.':acct?'이 기기에 저장했어요. (클라우드 저장은 claude.ai에 로그인한 상태에서 돼요. 아래 저장 코드를 써도 돼요.)':'이 기기에 저장했어요. 처음 화면에서 이름(아이디)으로 시작하면 클라우드에도 저장돼요.';tone([523,659,784],.07)});
+    setSaveDot(ok?'ok':'local');$('svmsg').textContent=ok?'저장 완료! 다른 기기에서도 카카오로 로그인하면 이어서 할 수 있어요.':acct?(sb?'이 기기에 저장했어요. 위의 [카카오로 시작하기]를 누르면 다른 기기에서도 이어서 할 수 있어요.':'이 기기에 저장했어요. (클라우드 저장은 claude.ai에 로그인한 상태에서 돼요. 아래 저장 코드를 써도 돼요.)'):'이 기기에 저장했어요. 처음 화면에서 이름(아이디)으로 시작하면 클라우드에도 저장돼요.';tone([523,659,784],.07)});
   $('svcopy').addEventListener('click',()=>{const t=$('svcode');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('svmsg').textContent='저장 코드를 복사했어요!',()=>{document.execCommand('copy');$('svmsg').textContent='저장 코드를 복사했어요!'})});
   $('svload').addEventListener('click',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('svin').value.trim()))));if(typeof o!=='object'||o.xp==null)throw 0;S=norm(o);save();$('svmsg').textContent='불러왔어요! '+heroAt(grow()).kind+' · 성장 '+grow()+'점';tone([523,659,784,1047],.07)}catch(e){$('svmsg').textContent='코드가 올바르지 않아요. 다시 확인해 주세요.'}});
   $('svclose').addEventListener('click',()=>{$('sv').hidden=true});$('svnow').focus();
@@ -1747,7 +1809,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true}
 
 /* ---------- 여행 피드백 (한곳에 모으기) ---------- */
 const FBO=['😄 재미있어요','😵 너무 어려워요','😌 너무 쉬워요','🤔 헷갈려요','⚔️ 배틀이 최고','🔁 또 하고 싶어요'];
-let userp=null;try{userp=window.claude&&claude.use?Promise.race([claude.use('user'),new Promise(r=>setTimeout(()=>r(null),10000))]).catch(()=>null):Promise.resolve(null)}catch(e){userp=Promise.resolve(null)}
+let userp=null;try{userp=sb?Promise.resolve({id:async()=>{const u=await sbAnon();return u&&u.id}}):window.claude&&claude.use?Promise.race([claude.use('user'),new Promise(r=>setTimeout(()=>r(null),10000))]).catch(()=>null):Promise.resolve(null)}catch(e){userp=Promise.resolve(null)}
 function fbHTML(){return `<div class="fbk" id="fb"><h3>이번 여행 어땠어요?</h3>
   <div class="fbq">${FBO.map((o,i)=>`<button type="button" data-fb="${i}" aria-pressed="false">${o}</button>`).join('')}</div>
   <textarea id="fbm" rows="2" maxlength="200" placeholder="✏️ 한마디 넣기 (이름이나 전화번호는 쓰지 말아요)"></textarea>
