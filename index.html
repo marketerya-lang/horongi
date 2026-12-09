@@ -869,7 +869,7 @@ body.full .wrap{padding-top:calc(8px + env(safe-area-inset-top))}
   <div class="ov" id="sp" hidden role="dialog" aria-modal="true" aria-label="다른 그림 찾기"><div class="box spbox" id="spc"></div></div>
   <div class="ov hwov" id="hw" hidden role="dialog" aria-modal="true" aria-label="숙제 확인"><div class="box hwbox" id="hwc"></div></div>
   <div class="ov" id="pc" hidden role="dialog" aria-modal="true" aria-label="부모님 코너"><div class="box pc"><button class="ibtn cls" id="pcx" aria-label="닫기">✕</button><div id="pcc"></div></div></div>
-  <p class="note">오리지널 캐릭터와 이야기로 만든 그림책 셈 놀이예요 · 숫자 키 1–4로도 카드를 고를 수 있어요</p>
+  <p class="note">오리지널 캐릭터와 이야기로 만든 그림책 셈 놀이예요 · 숫자 키 1–4로도 카드를 고를 수 있어요<br><a href="https://blog.naver.com/marketerya/224510519375" target="_blank" rel="noopener" style="color:inherit">🏮 아빠가 딸을 위해 이 게임을 만든 이야기</a></p>
 </div>
 
 <script>
@@ -1037,6 +1037,8 @@ let ac;
 function tone(fs,d=.14){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime+i*d);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+i*d+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*d+.5);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*d);o.stop(ac.currentTime+i*d+.55)})}catch(e){}}
 /* 캐릭터 음성: voice/lines.mp3·nums.mp3 스프라이트를 이어 붙여 재생, 없으면 기기 음성 */
 const VO={clips:null,buf:{},ready:false,src:[],endAt:0};let lastTalk={t:'',ids:null};
+/* 대사 옆 [듣기] 버튼이 다시 읽을 내용: 캐릭터 대사(+그 뒤 문제)만. 팝업·메뉴·글자 누르기 읽기로는 바뀌지 않아요 */
+let lineTalk={t:'',ids:null};
 async function loadVoice(){try{const j=await (await fetch('voice/voice.json')).json();VO.clips=j.clips;const a=actx();for(const[k,u]of Object.entries(j.sprites)){const ab=await (await fetch(u)).arrayBuffer();VO.buf[k]=await new Promise((ok,no)=>{const r=a.decodeAudioData(ab,ok,no);if(r&&r.then)r.then(ok,no)})}VO.ready=true}catch(e){VO.ready=false}}
 function vstop(){VO.src.forEach(x=>{try{x.stop()}catch(e){}});VO.src=[];VO.endAt=0;try{speechSynthesis.cancel()}catch(e){}}
 /* ---------- 읽어 주기 모드: 아이 화면 자동 읽기 + 글자 누르면 읽기 ---------- */
@@ -1076,7 +1078,7 @@ function setSnd(){$('snd').classList.toggle('off',!sound);$('snd').setAttribute(
 setSnd();rdInit();
 
 /* ---------- 화면 ---------- */
-function say(who,text,talk=true,ids){$('who').textContent=who;$('line').textContent=text;if(talk)speak(text,ids)}
+function say(who,text,talk=true,ids){$('who').textContent=who;$('line').textContent=text;lineTalk={t:text,ids:ids||null};if(talk)speak(text,ids)}
 function prog(){$('prog').innerHTML=SC.map((_,i)=>`<i class="${i<si||(i===si&&qi>=2)?'on':''}"></i>`).join('')}
 let first=true;
 function scene(src,after){const st=$('stage'),im=$('scene');const show=()=>{im.src=src;let ok=false;const done=()=>{if(ok)return;ok=true;st.classList.remove('dim');after&&after()};setTimeout(done,1200);im.decode?im.decode().then(done,done):done()};if(first){first=false;show()}else{st.classList.add('dim');setTimeout(show,450)}}
@@ -1405,7 +1407,8 @@ function ask(afterIntro){
   qStart();tmStart();
   cur.vis=vis;cur.rq=rq;
   if(rq){const h=$('rqhelp');h.onclick=()=>speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b));if(!afterIntro)speak('글을 읽고 알맞은 답을 골라 봐!',null)}
-  else if(bud)speak(budQ(bud,cur.op,cur.a,cur.b,true),null,!!afterIntro);else speak(qText(si,cur.op,cur.a,cur.b,true),qIds(si,cur.op,cur.a,cur.b),!!afterIntro);
+  else{const qt=bud?budQ(bud,cur.op,cur.a,cur.b,true):qText(si,cur.op,cur.a,cur.b,true),qi_=bud?null:qIds(si,cur.op,cur.a,cur.b);
+    lineTalk=afterIntro&&lineTalk.t?{t:lineTalk.t+' '+qt,ids:lineTalk.ids&&qi_?[...lineTalk.ids,...qi_]:null}:{t:qt,ids:qi_};speak(qt,qi_,!!afterIntro)}
   if(document.documentElement.scrollHeight>innerHeight+4)requestAnimationFrame(()=>$('panel').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
 }
 
@@ -3459,7 +3462,7 @@ document.addEventListener('fullscreenchange',fsSync);document.addEventListener('
 fsSync();
 
 $('snd').addEventListener('click',()=>{sound=!sound;store.set('snd',sound?'1':'0');setSnd();if(!sound&&'speechSynthesis'in window)speechSynthesis.cancel()});
-$('read').addEventListener('click',()=>{const was=sound,L=lastTalk;sound=true;actx();speak(L.t||$('line').textContent,L.ids);sound=was});
+$('read').addEventListener('click',()=>{const was=sound,L=lineTalk.t?lineTalk:{t:$('line').textContent,ids:null};sound=true;actx();speak(L.t,L.ids);sound=was});
 $('snd').addEventListener('click',()=>{if(!sound)vstop()});
 loadVoice();
 $('lvl').addEventListener('change',()=>{if($('lvl').value==='lock'){$('lvl').value=store.get('lvl','1');fbGate();return}store.set('lvl',$('lvl').value);applySet();if(si<0){scene(SC[0].img,()=>{});startLine();if(logged&&document.body.classList.contains("pre"))selectStep()}else if(si<SC.length&&!busy)enter()});
