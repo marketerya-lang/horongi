@@ -486,7 +486,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .plim{display:flex;flex-wrap:wrap;gap:6px}
 /* 하쿠 카드 */
 .petsw{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}.petsw button{height:42px;padding:0 18px;border-radius:21px;border:2px solid #474a85;background:#ffffff0d;color:var(--ink);font:400 18px Jua,sans-serif;cursor:pointer}.petsw button[data-pet=hrc]{border-color:#7fdcaa;color:#c8ffdf}.petpop{animation:petpop .6s ease}@keyframes petpop{40%{transform:scale(1.03)}}
-.hrcard,.hflip{scroll-margin-top:12px}
+.hrcard,.hflip{scroll-margin-top:12px}.cstack{display:grid;gap:18px;justify-items:center;width:100%;align-self:start}
 .hcard.hk{--c1:#dcf7e6;--c2:#6cc49a}.hcard.hk[data-st="2"]{--c1:#d6f5c8;--c2:#5aa64a}.hcard.hk[data-st="3"]{--c1:#c9f2ea;--c2:#2fae96}.hcard.hk[data-st="4"]{--c1:#f2f7c0;--c2:#8cc43a}.hcard.hk[data-st="5"]{--c1:#d8fff0;--c2:#3fd1a0}
 .hcard.hk .stg{background:#1f4a3a}.hcard.hk .hp,.hcard.hk .lvb{color:#2a8a5f}.hcard.hk .bk{background:#e6f8ec}.hcard.hk .bk>b{color:#2a8a5f}.hcard.hk .xpb{background:#cfead9}.hcard.hk .xpb>i{background:linear-gradient(90deg,#9ff0be,#3fbf80);box-shadow:0 0 10px #5fd69a}.hcard.hk .xpl{color:#3a6a52}
 .hcard.hk .flipbtn{background:linear-gradient(90deg,#1f4a3a,#2f7a5a);color:#d8ffe8}.hcard.hk .flipbtn:hover,.hcard.hk .flipbtn:focus-visible{background:#2a8a5f;color:#fff}
@@ -572,7 +572,7 @@ body.pre .top,body.pre .stage,body.pre .say,body.pre #panel{display:none}
 .ov[hidden]{display:none}
 .ov .box{width:min(100%,520px);background:var(--panel);border-radius:22px;padding:20px 16px;position:relative}
 .ov .cls{position:absolute;top:10px;right:10px}
-@media(min-width:860px){.ov .box{width:min(100%,820px)}.ov .reward{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start;text-align:start}.ov .reward>h2{grid-column:1/-1}}
+@media(min-width:860px){.ov .reward>.petsw{grid-column:1/-1;justify-self:start}.ov .box{width:min(100%,820px)}.ov .reward{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start;text-align:start}.ov .reward>h2{grid-column:1/-1}}
 
 /* 돌발 배틀 */
 .bt{background:radial-gradient(ellipse at 50% 0,#4a1f5e,#0b0c22f2 70%)}
@@ -1310,7 +1310,7 @@ function wbOpen(){
 }
 function wbClose(){$('rv').hidden=true;if(!$('ov').hidden)openCard();const w=$('wbgo');if(w){const n=wbList().length;if(n)w.textContent=`📒 ${n} questions to review`;else w.remove()}}
 function wbRun(L,k,fixed){
-  if(k>=L.length){if((S.slotQ||[]).length)setTimeout(()=>slotCheck(),1500);const left=wbList().length;let rw='';if(fixed>=3){S.bonus=(S.bonus||0)+1;save();rw='<p class="evo">Review prize: Horongi growth +1 🌱</p>'}
+  if(k>=L.length){if((S.slotQ||[]).length)setTimeout(()=>slotCheck(),1500);const left=wbList().length;let rw='';if(fixed>=3){S.bonus=(S.bonus||0)+1;hrGain(1);save();rw='<p class="evo">Review prize: Horongi & Haku growth +1 🌱</p>'}
     $('rvc').innerHTML=`<button class="drwx" id="rvx" aria-label="Close">✕</button><h2>Review done! 🎉</h2><p class="sub">You got ${fixed} right on the first try, so they're gone from the book.${left?`<br>${left} still left to go.`:'<br>The book is all clear!'}</p>${rw}
      <div class="drwbtns">${left?'<button class="next" id="rvmore">Review once more</button>':''}<button class="ghost" id="rvend">Close</button></div>`;
     $('rvx').onclick=wbClose;$('rvend').onclick=wbClose;const mo=$('rvmore');if(mo)mo.onclick=()=>wbRun(wbList().slice(-10),0,0);
@@ -1462,8 +1462,8 @@ function spotGame(i,done){
     $('spA').prepend(G.A);$('spB').prepend(G.B);
     speak(`Bonus corner! Find ${native(N)} differences between the two pictures!`,null);tone([523,659,784],.1);
     const mark=(card,d,cls)=>{const e=document.createElement('i');e.className=cls;e.style.left=d.x/G.W*100+'%';e.style.top=d.y/G.H*100+'%';e.style.width=e.style.height=d.r*2.3/G.W*100+'%';card.appendChild(e);return e};
-    const win=()=>{S.bonus=(S.bonus||0)+1;S.spotN=(S.spotN||0)+1;save();
-      $('spmsg').innerHTML=`<b>You found them all! 🎉</b> What sharp eyes!<br>Bonus: Horongi growth +1 🌱`;$('sphint').remove();$('spskip').textContent='Keep going ▶';$('spskip').classList.add('next');$('spskip').classList.remove('ghost');
+    const win=()=>{S.bonus=(S.bonus||0)+1;hrGain(1);S.spotN=(S.spotN||0)+1;save();
+      $('spmsg').innerHTML=`<b>You found them all! 🎉</b> What sharp eyes!<br>Bonus: Horongi & Haku growth +1 🌱`;$('sphint').remove();$('spskip').textContent='Keep going ▶';$('spskip').classList.add('next');$('spskip').classList.remove('ghost');
       speak('You found them all! What sharp eyes! Here\'s one Horongi growth point!',null);tone([523,659,784,1047,1319],.1);burst($('spB'))};
     const tap=(card,e)=>{if(found>=N)return;const cv=card.querySelector('canvas'),b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*G.W,y=(e.clientY-b.top)/b.height*G.H;
       const d=ds.find(d=>!d.f&&Math.hypot(d.x-x,d.y-y)<d.r*1.35);
@@ -1831,6 +1831,8 @@ function norm(S){
 S={stk:0,clears:0,boards:0,add:0,sub:0,best:0,wins:0,...S};S.items={...(S.items||{})};S.spells=Math.min(5,S.spells||0);S.mw=S.mw&&typeof S.mw==='object'?S.mw:{};S.spx=Array.from({length:5},(_,i)=>(S.spx||[])[i]||0);S.bonus=S.bonus||0;S.hist=Array.isArray(S.hist)?S.hist:[];S.minions=(Array.isArray(S.minions)?S.minions:[]).map(m=>String(m).includes('-')?m:`${m}-1`);if(!S.vk){S.vk={};for(let k=0;k<(S.wins||0);k++)S.vk[k%3]=(S.vk[k%3]||0)+1}S.vk=Object.fromEntries(Object.entries(S.vk).map(([k,v])=>[k.includes('-')?k:`${k}-1`,v]));if(S.xp==null){const g=S.clears+S.bonus,o=[0,2,5,9],n=[0,3,8,15];let k=0;o.forEach((v,i)=>{if(g>=v)k=i});S.xp=Math.max(S.clears,n[k]-S.bonus)}
 if(!(S.gv>=2)){const g=S.xp+S.bonus,o=[0,3,8,15,25],n=[0,4,12,24,40];let k=0;o.forEach((v,i)=>{if(g>=v)k=i});S.xp=Math.max(S.xp,n[k]-S.bonus);S.gv=2}
 if(S.gv<3){S.best=S.best===3?5:S.best===4?6:S.best;S.gv=3}
+/* 하쿠 성장 균형(2026-12-15): 예전 저장은 한 번만 하쿠를 호롱이의 게임 점수(S.xp)까지 따라잡게 */
+if(!S.hrv){S.hr=Math.max(S.hr||0,S.xp||0);S.hrv=1}
 return S}
 S=norm(S);store.set('save',JSON.stringify(S));const grow=()=>S.xp+S.bonus;
 /* 깬 난이도 바로 다음 단계까지만 보이기 */
@@ -1963,6 +1965,13 @@ const PASSIVE=[
  {n:'Wing Gust',d:'Critical hit + 1 wind shield'},
  {n:'Starlight Guard',d:'2 flame shots + critical + HP heal on a right answer + 1 shield'},
  {n:'Full Moon Storm',d:'3 full-moon flame shots + critical + heal + 2 shields'}];
+/* 호롱이(불꽃 여우 정령) 특성 설명·몸집: 카드 뒷면 */
+const HFOX=[
+ {size:'Height 20cm · Weight 1kg',d:'Pop! It flicks the spark on its head. On dark paths, that spark becomes a little lantern.'},
+ {size:'Height 40cm · Weight 4kg',d:'Swish! Its quick fox tail throws sparks. Sometimes it lands a super-strong hit (critical).'},
+ {size:'Height 70cm · Weight 9kg',d:'Its wings of light make a wind that blocks one attack. Its pointy fox ears hear even tiny sounds.'},
+ {size:'Height 1.2m · Weight 25kg',d:'Each of its nine tails holds starlight. It shoots 2 flames, and right answers heal its wounds.'},
+ {size:'Height 3m · Weight 80kg',d:'It gathers full-moon power to burst 3 flames, and guards friends with 2 wind shields.'}];
 const PSV=st=>({shots:st>=5?3:st>=4?2:1,crit:st>=2?.3:0,wind:st>=5?2:st>=3?1:0,heal:st>=5?3:st>=4?2:0,hp:4+st*2});
 const MPMAX=st=>3+st*2;
 const SPELL=[
@@ -1985,13 +1994,14 @@ function heroCard(c){
   const h=heroAt(c),nx=HERO.find(x=>x.need>c);
   const pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
   const nm=esc((name||store.get('name','')||'Friend'));
-  const P=PSV(h.st),hp=30+c*10,atk=10+c*3+(P.shots-1)*10,def=5+c*2+P.wind*10,mp=MPMAX(h.st),ns=S.spells||0;
+  const FX=HFOX[h.st-1],P=PSV(h.st),hp=30+c*10,atk=10+c*3+(P.shots-1)*10,def=5+c*2+P.wind*10,mp=MPMAX(h.st),ns=S.spells||0;
   const bar=(lab,v,max,col)=>`<div class="sb"><span>${lab}</span><i><b style="width:${Math.min(100,Math.round(v/max*100))}%;background:${col}"></b></i><em>${v}</em></div>`;
   const back=`<div class="hcard back" data-st="${h.st}" aria-hidden="true"><div class="in">
    <div class="hd"><span class="stg">${h.lab}</span><span class="nm">${h.kind}</span><span class="lvb">Lv.${c+1}</span></div>
    <div class="stats">${bar('HP',hp,450,'#ff6a5a')}${bar('Attack',atk,160,'#ff9a3d')}${bar('Defense',def,120,'#5aa8ff')}${bar('MP',mp,13,'#9a6bff')}</div>
-   <div class="bk"><b>Battle power · ✦ ${PASSIVE[h.st-1].n}</b><p>${PASSIVE[h.st-1].d}</p><div class="pchips"><span title="Flames">🔥×${P.shots}</span>${P.crit?`<span title="Critical hit">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="Wind shield">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="Heal on right answer">💚+${P.heal}</span>`:''}<span title="Battle HP">❤️${P.hp}</span><span title="MP (+1 per right answer)">🔮${mp}</span></div></div>
-   <div class="bk spbk"><b>Magic · ${ns} spellbooks</b>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,22)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em><br><small>${sp.ef(spLv(i))}</small></span></li>`).join('')}</ul>`:'<p>No spellbooks yet.</p>'}<p class="sptip">${ns<SPELL.length?'Win surprise battles to get spellbooks and learn new magic. ':''}Every ${SPUSE} uses, a spell levels up and gets stronger and wider (up to Lv.5).</p></div>
+   <div class="bk"><b>Fox trait · ✦ ${PASSIVE[h.st-1].n}</b><p>${FX.d}</p><div class="pchips"><span title="Flames">🔥×${P.shots}</span>${P.crit?`<span title="Critical hit">💥${Math.round(P.crit*100)}%</span>`:''}${P.wind?`<span title="Wind shield">🛡️×${P.wind}</span>`:''}${P.heal?`<span title="Heal on right answer">💚+${P.heal}</span>`:''}<span title="Battle HP">❤️${P.hp}</span><span title="MP (+1 per right answer)">🔮${mp}</span></div></div>
+   <div class="bk"><b>Moves</b><ul>${h.mv.map(m=>`<li><b>${m}</b></li>`).join('')}</ul>${ns?`<ul class="spl">${SPELL.slice(0,ns).map((sp,i)=>`<li style="--sc:${sp.c}">${spIc(sp,20)}<span><b>${sp.n}</b> <em>Lv.${spLv(i)} · MP ${sp.mp}</em></span></li>`).join('')}</ul>`:'<p class="sptip">Win surprise battles to get spellbooks and learn magic.</p>'}</div>
+   <div class="bk"><b>Fox facts</b><p>${FX.size} · A fire-fox spirit that loves warm rice cakes and sweet fruit.</p></div>
    <div class="bk"><b>Records</b><p>${c} growth points · ${S.clears} journeys finished · beat ${S.wins} villains</p></div>
    <button class="flipbtn" type="button">↻ Back to the front</button></div></div>`;
   return `<div class="hflip" role="button" tabindex="0" aria-label="Horongi card (tap to flip)"><div class="flipper"><div class="hcard" data-st="${h.st}" id="hc"><div class="in">
@@ -2045,7 +2055,9 @@ const HKP=st=>({tail:st>=2?1:0,plate:st>=5?3:st>=4?2:st>=3?1:0,stomp:st>=4?1:0,h
 const hrAt=c=>HARONG.filter(h=>c>=h.need).pop();
 function hrGain(n){const b=hrAt(S.hr||0);S.hr=(S.hr||0)+n;return hrAt(S.hr)!==b}
 const HR_FEED='🦕 Feed Haku';
-const HR_MIS='<p class="hrmis">🦕 Haku grows +1 too!</p>';
+const HR_MIS=g=>`<p class="hrmis">🦕 Haku grows too: +${g}!</p>`;
+/* 성장 균형: 게임에서 얻는 점수(완주·돌발 미션·따라 말하기·다른 그림 찾기·복습 상)는 호롱이와 하쿠가 똑같이 받아요.
+   먹이(열매·보물상자 먹이)만 누구에게 줄지 골라요. 예전 저장은 한 번만 하쿠를 호롱이의 게임 점수(S.xp)까지 따라잡게 해요. */
 function harongCard(){const c=S.hr||0,h=hrAt(c),nx=HARONG.find(x=>x.need>c),pct=nx?Math.floor((c-h.need)/(nx.need-h.need)*100):100;
   const P=HKP(h.st),hp=40+c*12,atk=8+c*3+P.tail*10+P.stomp*10,def=8+c*3+P.plate*12,spd=6+c+(h.st>=3?10:0);
   const bar=(lab,v,max,col)=>`<div class="sb"><span>${lab}</span><i><b style="width:${Math.min(100,Math.round(v/max*100))}%;background:${col}"></b></i><em>${v}</em></div>`;
@@ -2076,14 +2088,14 @@ function bindFeedH(){document.querySelectorAll('[data-feedh]').forEach(b=>b.addE
     if(evo){nc.querySelector('.hcard').classList.add('flash');tone([392,523,659,784,1047,1319,1568],.1)}},350)}))}
 /* 내 카드 창에 하쿠 카드와 '하쿠에게 먹이기' 버튼 붙이기 */
 const HR_SW='<div class="petsw" role="group" aria-label="My friends"><button type="button" data-pet="hflip">🏮 Horongi</button><button type="button" data-pet="hrc">🦕 Haku</button></div>';
-function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc'))hf.insertAdjacentHTML('afterend',harongCard());
+function harongInject(){const o=$('ovc'),hf=o.querySelector('.hflip');if(hf&&!$('hrc')){hf.insertAdjacentHTML('afterend',harongCard());const w=document.createElement('div');w.className='cstack';hf.before(w);w.append(hf,$('hrc'))}
   const h2=o.querySelector('.reward>h2');if(h2&&!o.querySelector('.petsw')){h2.insertAdjacentHTML('afterend',HR_SW);
     o.querySelectorAll('[data-pet]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.pet==='hrc'?$('hrc'):o.querySelector('.hflip');if(!t)return;
       t.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.classList.remove('petpop');void t.offsetWidth;t.classList.add('petpop');tone([660,880],.05)}))}
   o.querySelectorAll('[data-feed]').forEach(b=>{if(!b.nextElementSibling||!b.nextElementSibling.dataset.feedh)b.insertAdjacentHTML('afterend',`<button class="feed feedh" data-feedh="${b.dataset.feed}">${HR_FEED}</button>`)});bindFeedH()}
 
 function openCard(){
-  $('ovc').innerHTML=`<div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>`;
+  $('ovc').innerHTML=`<div class="reward"><h2>My card and stickers</h2>${heroCard(grow())}<div class="cdet" style="display:grid;gap:12px;justify-items:center;width:100%">${gcardHTML()}${wardrobe()}${pocket()}${wbCard()}${budBook()}${bag()}${board()}${coupon()}${histList()}<p id="tot">Gifts ${S.boards} · journeys finished ${S.clears}</p><button class="ghost reset" id="cardreset">Reset my card</button><p class="uerr" id="rsmsg" aria-live="polite"></p></div></div>`;
   bindCoupon($('ovc'));bindFeed();harongInject();bindBag($('ovc'));bindBud($('ovc'));const wo=$('wbopen');if(wo)wo.onclick=wbOpen;bindWardrobe($('ovc'));$('ov').hidden=false;$('ovx').focus();if(newWear)$('ovc').querySelector('.newwear').scrollIntoView({block:'center'});
   const rb=$('cardreset');rb.addEventListener('click',()=>{
     if(!rb.dataset.ok){rb.dataset.ok=1;rb.textContent='Really reset? Tap once more to start over';$('rsmsg').textContent='Horongi\'s growth and evolution, stickers, items, pocket helpers and records will all start over. (Sticker history and the parent password stay.)';setTimeout(()=>{if(rb.isConnected&&rb.dataset.ok){delete rb.dataset.ok;rb.textContent='Reset my card';$('rsmsg').textContent=''}},6000);return}
@@ -2990,7 +3002,7 @@ function flHTML(lv,F){const r=F.r,f=S.flu||{};let h='';
   return h}
 function ending(){
   const before=grow(),pts=LVPTS[+$('lvl').value]||1;
-  S.clears++;S.xp+=pts;if(S.stk<GOAL)S.stk++;const pb=S.best||0;S.best=Math.max(S.best,+$('lvl').value);slotLv(pb);
+  S.clears++;S.xp+=pts;const hrB=hrAt(S.hr||0),hrEvo=hrGain(pts);if(S.stk<GOAL)S.stk++;const pb=S.best||0;S.best=Math.max(S.best,+$('lvl').value);slotLv(pb);
   const FL=flCheck(+$('lvl').value);save();
   const newIdx=S.stk-1,hb=heroAt(before),ha=heroAt(grow()),evolved=hb!==ha;
   const lv=+$('lvl').value,nl=Math.min(lv+1,6);
@@ -3003,7 +3015,7 @@ function ending(){
       <div class="evo" id="evo" aria-live="polite"></div>
       <div id="hwrap" style="width:100%;display:grid;justify-items:center">${heroCard(before)}</div>
       <div class="btns">${lv<6?`<button class="next" id="lvup">${lvOpen()>=nl?`On to the next level · ${LVN[nl]}`:`🔒 Send feedback to unlock ${LVN[nl]}`}</button>`:`<button class="next" id="lvup">Challenge level once more!</button>`}<button class="ghost" id="same">Same level again</button><button class="ghost" id="drwopen">🎨 Draw along</button><button class="ghost" id="tosel">🏠 Pick a level</button></div></div>`;
-    {const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',flHTML(lv,FL))}
+    {const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',flHTML(lv,FL)+`<p class="hrmis">🦕 Haku traveled with you too: growth +${pts}${hrEvo?` · ${hrB.kind} → ${hrAt(S.hr).kind} evolved!`:''}</p>`)}
     if(shop().on){const ct=$('panel').querySelector('.count');if(ct)ct.insertAdjacentHTML('afterend',SHOP_KID(shop()))}
     bindCoupon($('panel'));bindFb(lv,()=>{const u=$('lvup');if(u&&lv<6&&lvOpen()>=nl){u.textContent=`On to the next level · ${LVN[nl]}`;u.classList.add('flash')}});
     tone([523,659,784,1047,1319],.16);burst($('panel').querySelector('.slot.new')||$('panel'));
@@ -3427,7 +3439,7 @@ function mission(done){
     if(lock)return;lock=true;
     const ok=+c.dataset.v===ans,before=heroAt(grow()),x0=S.xp;
     $('mblank').textContent=ans;
-    lsM(a,ok);if(ok)hrGain(1);
+    lsM(a,ok);if(ok)hrGain(gain);else{const hb=hrAt(S.hr||0);S.hr=Math.max(hb.need,(S.hr||0)-pen)}
     if(ok){c.classList.add('yes');burst(c);S.xp+=gain;tone([659,784,1047,1319],.08)}
     else{c.classList.add('no');$('mmc').querySelector(`.card[data-v="${ans}"]`).classList.add('yes');tone([330,262,220],.12);S.mw={...(S.mw||{})};S.mw[a]=(S.mw[a]||0)+1;
       const floor=Math.max(0,before.need-S.bonus);S.xp=Math.max(floor,S.xp-pen)}
@@ -3437,7 +3449,7 @@ function mission(done){
     $('mres').innerHTML=`<p class="evo ${ok?'':'bad'}">${ok?`Correct! Double growth points: ${diff}!`:`So close! The answer is ${ans}. Growth points: ${diff}`}</p>
       ${ok?'':`<p class="sub">Adding ${a} star candies ${b} times: ${Array(b).fill(a).join(' + ')} = ${ans}.</p><button class="ghost later" id="mexpb">🔍 See it in pictures</button>`}
       <div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>`;
-    if(ok){const ev=$('mres').querySelector('.evo');if(ev)ev.insertAdjacentHTML('afterend',HR_MIS)}
+    if(ok){const ev=$('mres').querySelector('.evo');if(ev)ev.insertAdjacentHTML('afterend',HR_MIS(gain))}
     if(evo){$('hc').classList.add('flash');burst($('hc'));tone([392,523,659,784,1047,1319,1568],.1);speak(`Yum yum! Horongi evolved into ${after.kind}!`,[`feedevo${after.st-1}`])}
     else speak(ok?'Correct! Double growth points!':'So close! You lost a few growth points. You\'ll get it next time!',[ok?'mulok':'mulng']);
     $('mback').addEventListener('click',()=>{$('mm').hidden=true;done()});$('mback').focus();
@@ -3493,8 +3505,8 @@ function recite(dan,done){
     final:text=>{if(!listening)return;txt+=' '+text;if($('rctxt'))$('rctxt').textContent='I heard:'+txt.trim();if(heard(txt,dan*rows[i]))DICT.stop().catch(()=>{})},
     state:st=>{if(st==='idle'&&listening){listening=false;clearTimeout(recite.to);check()}}};bindDict();
   const finish=()=>{
-    const before=heroAt(grow());S.xp+=gain;S.mw={...(S.mw||{})};delete S.mw[dan];save();const after=heroAt(grow());
-    $('mmc').querySelector('.q2').insertAdjacentHTML('beforeend',`<p class="evo">×${dan} table done! Growth +${gain}</p><div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>`);
+    const before=heroAt(grow());S.xp+=gain;hrGain(gain);S.mw={...(S.mw||{})};delete S.mw[dan];save();const after=heroAt(grow());
+    $('mmc').querySelector('.q2').insertAdjacentHTML('beforeend',`<p class="evo">×${dan} table done! Growth +${gain}</p>${HR_MIS(gain)}<div id="mwrap" style="display:grid;justify-items:center">${heroCard(grow())}</div><button class="next" id="mback">Keep going</button>`);
     burst($('mmc').querySelector('.evo'));tone([523,659,784,1047,1319],.09);
     if(after!==before){$('hc').classList.add('flash');speak(`Yum yum! Horongi evolved into ${after.kind}!`,[`feedevo${after.st-1}`])}else ttsSay(`×${dan} table done! Great job!`);
     RCS=null;$('mback').onclick=()=>{$('mm').hidden=true;done()};$('mback').focus();
